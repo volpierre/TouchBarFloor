@@ -1,7 +1,8 @@
 #!/bin/bash
 # install.sh: builds tbfloor and starts it in the background at every login.
 #
-#   bash install.sh                 build, then install with floor 1.0 (maximum)
+#   bash install.sh                 build, then install with the default floor
+#                                   (1.0 on Apple silicon, 0.1 on Intel)
 #   bash install.sh 0.6             build, then install with a floor of 0.6
 #   bash install.sh --build-only    only build (to test first with: tbfloor status / set)
 #
@@ -16,8 +17,16 @@ BIN="$DEST_DIR/tbfloor"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 LOG="$HOME/Library/Logs/TouchBarFloor.log"
 
+# Intel (T2) Macs control the Touch Bar backlight in a different way.
+if [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = "1" ]; then
+  SRC="tbfloor.m"
+  FLOOR="1.0"
+else
+  SRC="tbfloor_intel.m"
+  FLOOR="0.1"
+fi
+
 BUILD_ONLY=0
-FLOOR="1.0"
 if [ "$1" = "--build-only" ]; then
   BUILD_ONLY=1
 elif [ -n "$1" ]; then
@@ -31,7 +40,7 @@ fi
 
 echo "Building..."
 mkdir -p "$DEST_DIR"
-clang -fobjc-arc -Wall -Wextra -framework Foundation -framework IOKit tbfloor.m -o "$BIN"
+clang -fobjc-arc -Wall -Wextra -framework Foundation -framework IOKit "$SRC" -o "$BIN"
 codesign --force --sign - "$BIN"
 echo "Built: $BIN"
 echo
@@ -55,6 +64,11 @@ fi
 # Stop a previous copy if one is running
 if launchctl print "gui/$(id -u)/$LABEL" >/dev/null 2>&1; then
   launchctl bootout "gui/$(id -u)/$LABEL" || true
+  # Wait (up to 5 s) until it is gone, or bootstrap can fail
+  for _ in $(seq 25); do
+    launchctl print "gui/$(id -u)/$LABEL" >/dev/null 2>&1 || break
+    sleep 0.2
+  done
 fi
 
 mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
