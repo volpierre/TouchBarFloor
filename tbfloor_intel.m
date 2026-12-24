@@ -15,8 +15,8 @@
 // Usage:
 //   tbfloor status                 print current Touch Bar brightness info
 //   tbfloor set <0.0-1.0>          set brightness once
-//   tbfloor run [floor] [seconds]  keep brightness >= floor (default 0.1),
-//                                  checking every [seconds] (default 0.5)
+//   tbfloor run [floor] [seconds]  keep brightness >= floor (default 0.2),
+//                                  checking every [seconds] (default 0.1)
 
 #import <Foundation/Foundation.h>
 #import <IOKit/hid/IOHIDManager.h>
@@ -206,7 +206,7 @@ static void usage(void) {
             "Usage:\n"
             "  tbfloor status\n"
             "  tbfloor set <0.0-1.0>\n"
-            "  tbfloor run [floor 0.0-1.0, default 0.1] [interval seconds, default 0.5]\n");
+            "  tbfloor run [floor 0.0-1.0, default 0.2] [interval seconds, default 0.1]\n");
 }
 
 int main(int argc, const char *argv[]) {
@@ -223,7 +223,7 @@ int main(int argc, const char *argv[]) {
         }
 
         if ([cmd isEqualToString:@"run"]) {
-            double floorLevel = 0.1, interval = 0.5;
+            double floorLevel = 0.2, interval = 0.1;
             if (argc >= 3 && !parseLevel(argv[2], &floorLevel)) { usage(); return 2; }
             if (argc >= 4) {
                 interval = atof(argv[3]);

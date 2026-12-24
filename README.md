@@ -10,7 +10,7 @@ A quick way to check if this is your problem: when the Touch Bar flickers, shine
 
 ## What it does
 
-TouchBarFloor runs quietly in the background and checks the Touch Bar brightness twice a second. If macOS dims it below the level you choose (the "floor"), it raises it back up. The default floor is maximum brightness on Apple silicon and 0.1 on Intel.
+TouchBarFloor runs quietly in the background and checks the Touch Bar brightness twice a second (ten times a second on Intel). If macOS dims it below the level you choose (the "floor"), it raises it back up. The default floor is maximum brightness on Apple silicon and 0.2 on Intel.
 
 Brightness changes are temporary by design: no settings are saved, and if you stop or uninstall the tool, macOS takes back control on its own.
 
@@ -57,8 +57,9 @@ The log is at `~/Library/Logs/TouchBarFloor.log`. If it shows the brightness bei
 
 The calls used on Apple silicon return nothing on T2 Macs, so `install.sh` builds `tbfloor_intel.m` there instead. It has the same commands, but talks to the "Touch Bar Backlight" USB HID device through the public IOHIDManager API. Still no sudo needed.
 
-- The scale is different: the value is a fraction of the raw range (up to 14660), so 0.1 on Intel is not the same brightness as 0.1 on Apple silicon. In a dim room macOS was seen using about 0.015 to 0.02.
-- Start with the default of 0.1 and raise it only if the flickering comes back.
+- The scale is different: the value is a fraction of the raw range (up to 14660), so 0.2 on Intel is not the same brightness as 0.2 on Apple silicon. In a dim room macOS was seen using about 0.015 to 0.02.
+- Start with the default of 0.2. On the test machine the flickering still happened with 0.1 (checking twice a second).
+- macOS rewrites the brightness when the room light changes, up to 41 times in a minute on the test machine. The tool raises it again each time, so short dips remain: about 0.09 s each when checking every 0.1 s, compared with about 0.32 s when checking every 0.5 s.
 - To test first, use `set 0.3` rather than `set 1.0`. The value stays until macOS changes it again.
 - Burn-in: 0.5 is already a high value on this scale, so prefer the lowest floor that works.
 - It only covers flickering while the Touch Bar is on. When macOS dims it or turns it off on idle, the tool leaves it alone, so flickering that starts on idle is not covered.

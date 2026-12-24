@@ -2,7 +2,7 @@
 # install.sh: builds tbfloor and starts it in the background at every login.
 #
 #   bash install.sh                 build, then install with the default floor
-#                                   (1.0 on Apple silicon, 0.1 on Intel)
+#                                   (1.0 on Apple silicon, 0.2 on Intel)
 #   bash install.sh 0.6             build, then install with a floor of 0.6
 #   bash install.sh --build-only    only build (to test first with: tbfloor status / set)
 #
@@ -21,9 +21,11 @@ LOG="$HOME/Library/Logs/TouchBarFloor.log"
 if [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = "1" ]; then
   SRC="tbfloor.m"
   FLOOR="1.0"
+  INTERVAL="0.5"
 else
   SRC="tbfloor_intel.m"
-  FLOOR="0.1"
+  FLOOR="0.2"
+  INTERVAL="0.1"  # macOS rewrites the value often here, so react faster
 fi
 
 BUILD_ONLY=0
@@ -84,7 +86,7 @@ cat > "$PLIST" <<PLISTEOF
         <string>$BIN</string>
         <string>run</string>
         <string>$FLOOR</string>
-        <string>0.5</string>
+        <string>$INTERVAL</string>
     </array>
     <key>RunAtLoad</key>
     <true/>
